@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>أوامر — ديب سيك</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --card:#111c2f;
+    --line:#1e2c45;
+    --ink:#eaf0fa;
+    --dim:#93a4bf;
+    --accent:#22c58b;
+    --accent-ink:#04241a;
+    --ghost:#1b2942;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    min-height:100dvh;
+    padding:18px 16px calc(24px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    max-width:560px;
+    margin:0 auto;
+  }
+  header{display:flex;align-items:center;gap:12px;padding-top:6px}
+  .logo{
+    width:44px;height:44px;border-radius:14px;
+    background:linear-gradient(150deg,#22c58b,#0e8f6a);
+    display:grid;place-items:center;flex:0 0 auto;
+    font-size:22px;line-height:1;
+  }
+  h1{font-size:22px;margin:0;font-weight:800;letter-spacing:-.2px}
+  header p{margin:2px 0 0;font-size:13px;color:var(--dim)}
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+  label{font-size:13px;color:var(--dim);display:block;margin-bottom:6px}
+  textarea{
+    width:100%;
+    min-height:46dvh;
+    resize:vertical;
+    background:#0c1626;
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    font:inherit;
+    font-size:16px;
+    line-height:1.7;
+    outline:none;
+  }
+  textarea:focus{border-color:#2f6d5a;box-shadow:0 0 0 3px rgba(34,197,139,.13)}
+  .seg{display:flex;gap:8px}
+  .seg button{
+    flex:1;
+    background:var(--ghost);
+    color:var(--dim);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 6px;
+    font:inherit;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .seg button[aria-pressed="true"]{
+    background:rgba(34,197,139,.15);
+    border-color:#2f6d5a;
+    color:#8ff0c9;
+  }
+  .actions{display:flex;flex-direction:column;gap:10px;margin-top:2px}
+  .primary{
+    background:var(--accent);
+    color:var(--accent-ink);
+    border:0;
+    border-radius:14px;
+    padding:16px;
+    font:inherit;
+    font-size:17px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .primary:active{transform:translateY(1px)}
+  .secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:13px;
+    font:inherit;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .hint{font-size:12.5px;color:var(--dim);line-height:1.7;margin:0}
+  #status{
+    min-height:20px;
+    font-size:13px;
+    color:#8ff0c9;
+    text-align:center;
+  }
+  #status.warn{color:#f3c67a}
+  footer{margin-top:auto;text-align:center;font-size:12px;color:#5d6f8c;line-height:1.8}
+  footer a{color:#7f93b3}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">✍️</div>
+  <div>
+    <h1>أوامر</h1>
+    <p>من ديب سيك لنانسي وميوز</p>
+  </div>
+</header>
+
+<div class="card">
+  <div>
+    <label for="txt">الصق كلام ديب سيك هنا</label>
+    <textarea id="txt" placeholder="اكتب أو الصق الأوامر…" autocomplete="off" spellcheck="false"></textarea>
+  </div>
+
+  <div>
+    <label>الأمر لمين؟</label>
+    <div class="seg" id="seg" role="group" aria-label="المستلم">
+      <button type="button" data-to="نانسي" aria-pressed="true">لنانسي</button>
+      <button type="button" data-to="ميوز" aria-pressed="false">لميوز</button>
+      <button type="button" data-to="نانسي وميوز" aria-pressed="false">للاتنين</button>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="primary" id="send" type="button">ابعت لميوز ونانسي</button>
+  <button class="secondary" id="copy" type="button">نسخ النص</button>
+  <div id="status" role="status" aria-live="polite"></div>
+  <p class="hint">الزر بيفتح صفحة إيشو جديدة في ريبو muse-bridge والعنوان والنص مليانين — دوس <b>Submit new issue</b> هناك وخلاص.</p>
+</div>
+
+<footer>
+  أوامر • نسخة أولى من غير توكن<br>
+  الريبو: <a href="https://github.com/himakoriem8-dev/muse-bridge" target="_blank" rel="noopener">muse-bridge</a>
+</footer>
+
+<script>
+(function(){
+  var REPO = 'https://github.com/himakoriem8-dev/muse-bridge/issues/new';
+  var txt = document.getElementById('txt');
+  var seg = document.getElementById('seg');
+  var status = document.getElementById('status');
+  var sendBtn = document.getElementById('send');
+  var copyBtn = document.getElementById('copy');
+  var to = 'نانسي';
+
+  seg.addEventListener('click', function(e){
+    var b = e.target.closest('button[data-to]');
+    if(!b) return;
+    to = b.getAttribute('data-to');
+    Array.prototype.forEach.call(seg.querySelectorAll('button'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    save();
+  });
+
+  function todayISO(){
+    try{
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone:'Africa/Cairo', year:'numeric', month:'2-digit', day:'2-digit'
+      }).format(new Date());
+    }catch(e){
+      var d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    }
+  }
+
+  function issueBody(){
+    var t = txt.value.replace(/\s+$/,'');
+    return 'إلى: ' + to + '\n\n' + t;
+  }
+
+  function issueUrl(){
+    var title = 'أوامر من ديب سيك — ' + todayISO();
+    return REPO + '?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(issueBody());
+  }
+
+  function setStatus(msg, warn){
+    status.textContent = msg || '';
+    status.className = warn ? 'warn' : '';
+  }
+
+  function save(){
+    try{ localStorage.setItem('awamer_draft', JSON.stringify({t: txt.value, to: to})); }catch(e){}
+  }
+
+  function load(){
+    try{
+      var s = JSON.parse(localStorage.getItem('awamer_draft') || 'null');
+      if(!s) return;
+      if(typeof s.t === 'string') txt.value = s.t;
+      if(s.to){
+        to = s.to;
+        Array.prototype.forEach.call(seg.querySelectorAll('button'), function(x){
+          x.setAttribute('aria-pressed', x.getAttribute('data-to') === to ? 'true' : 'false');
+        });
+      }
+    }catch(e){}
+  }
+
+  txt.addEventListener('input', function(){ save(); if(status.textContent) setStatus(''); });
+
+  sendBtn.addEventListener('click', function(){
+    if(!txt.value.trim()){ setStatus('مفيش نص لسه — الصق كلام ديب سيك الأول.', true); txt.focus(); return; }
+    var url = issueUrl();
+    if(url.length > 7000){
+      setStatus('النص طويل على اللينك — استخدم «نسخ النص» والصقه في صفحة الإيشو.', true);
+      return;
+    }
+    var w = window.open(url, '_blank');
+    if(!w){ setStatus('المتصفح منع التاب — جرّب «نسخ النص».', true); return; }
+    setStatus('اتفتحت صفحة الإيشو — دوس Submit new issue.');
+  });
+
+  copyBtn.addEventListener('click', function(){
+    var body = issueBody();
+    if(!txt.value.trim()){ setStatus('مفيش نص لسه.', true); return; }
+    function done(){ setStatus('اتنسخ. الصقه في صفحة الإيشو الجديد.'); }
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = body;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand('copy'); done(); }
+      catch(e){ setStatus('النسخ مش شغال في المتصفح ده — حدد النص وانسخه بإيدك.', true); }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(body).then(done, fallback);
+    } else { fallback(); }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
